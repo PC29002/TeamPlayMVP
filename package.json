@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:prod": "node ./scripts/set-prod-env.mjs && ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
@@ -17,6 +18,8 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@supabase/server": "^1.10.0",
+    "@supabase/supabase-js": "2.120.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

@@ -61,7 +61,11 @@ export class GameArenaComponent {
     if (!confirmed) {
       return;
     }
-    await this.loginService.logout();
+    const result = await this.loginService.logout();
+    if (!result.success) {
+      console.error('[GameArenaComponent] Logout failed:', result.error);
+      return;
+    }
     await this.router.navigate(['/login']);
     this.cdr.markForCheck();
   }

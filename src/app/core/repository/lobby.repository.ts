@@ -226,7 +226,9 @@ export class LobbyRepository {
     const channelName = `tp_room_${roomId}`;
     console.log(`[LobbyRepository] createRoomChannel - Initializing channel: ${channelName}`);
 
-    const channel = this.supabaseService.client.channel(channelName);
+    const channel = this.supabaseService.client.channel(channelName, {
+      config: { private: true },
+    });
 
     channel
       .on('presence', { event: 'sync' }, () => {
@@ -317,116 +319,17 @@ export class LobbyRepository {
   }
 
   /**
-   * Enrolls a user into the shared common room ('TP2026' by default).
-   * Identifies or creates the common room, validates 40-member capacity,
-   * and prevents duplicate RoomMembers records.
+   * Enrolls the authenticated player into the pre-provisioned TP2026 room.
+   * Identity, duplicate membership, and capacity are enforced by the database function.
    */
-  async joinCommonRoom(userId: number, roomCode: string = 'TP2026'): Promise<DbRoom> {
-    console.log(`[LobbyRepository] joinCommonRoom - User ${userId} joining room code: ${roomCode}`);
+  async joinCommonRoom(): Promise<DbRoom> {
+    const { data, error } = await this.supabaseService.client.rpc('join_common_room');
+    if (error) throw error;
 
-    // 1. Locate or create the common room
-    let { data: room, error: roomError } = await this.supabaseService.client
-      .from('Rooms')
-      .select('id, room_code, host_user_id, max_members, status, created_at')
-      .eq('room_code', roomCode)
-      .maybeSingle();
-
-    if (roomError) {
-      console.error(`[LobbyRepository] joinCommonRoom - Error querying room ${roomCode}:`, roomError);
-      throw roomError;
+    const room = Array.isArray(data) ? data[0] : data;
+    if (!room?.id) {
+      throw new Error('The common room was not returned by the database.');
     }
-
-    if (!room) {
-      console.log(`[LobbyRepository] Room ${roomCode} does not exist. Creating common room with host ${userId}...`);
-      const { data: newRoom, error: createError } = await this.supabaseService.client
-        .from('Rooms')
-        .insert([
-          {
-            room_code: roomCode,
-            host_user_id: userId,
-            max_members: 40,
-            status: 'WAITING'
-          }
-        ])
-        .select()
-        .single();
-
-      if (createError) {
-        if (createError.code === '23505' || createError.message?.includes('duplicate key')) {
-          const { data: retryRoom, error: retryError } = await this.supabaseService.client
-            .from('Rooms')
-            .select('id, room_code, host_user_id, max_members, status, created_at')
-            .eq('room_code', roomCode)
-            .single();
-          if (retryError || !retryRoom) {
-            throw retryError || new Error(`Room ${roomCode} could not be retrieved after conflict.`);
-          }
-          room = retryRoom;
-        } else {
-          throw createError;
-        }
-      } else {
-        room = newRoom;
-      }
-    }
-
-    if (!room) {
-      throw new Error(`Room with code "${roomCode}" could not be created or loaded.`);
-    }
-
-    // 2. Prevent duplicate membership records for the same user
-    const { data: existingMember, error: memberCheckError } = await this.supabaseService.client
-      .from('RoomMembers')
-      .select('id, is_host')
-      .eq('room_id', room.id)
-      .eq('user_id', userId)
-      .maybeSingle();
-
-    if (memberCheckError) {
-      console.error('[LobbyRepository] joinCommonRoom - Error checking existing membership:', memberCheckError);
-      throw memberCheckError;
-    }
-
-    if (existingMember) {
-      console.log(`[LobbyRepository] User ${userId} is already a member of room ${roomCode} (ID: ${room.id}).`);
-      return room as DbRoom;
-    }
-
-    // 3. Atomically check 40-member capacity limit
-    const { count, error: countError } = await this.supabaseService.client
-      .from('RoomMembers')
-      .select('id', { count: 'exact', head: true })
-      .eq('room_id', room.id);
-
-    if (countError) {
-      console.error('[LobbyRepository] joinCommonRoom - Error checking room member count:', countError);
-      throw countError;
-    }
-
-    const maxCapacity = room.max_members || 40;
-    if (count !== null && count >= maxCapacity) {
-      throw new Error(`Room ${roomCode} is full (maximum ${maxCapacity} players).`);
-    }
-
-    // 4. Insert membership record
-    const isHost = Number(room.host_user_id) === Number(userId) || count === 0;
-    const { error: insertError } = await this.supabaseService.client
-      .from('RoomMembers')
-      .insert([
-        {
-          room_id: room.id,
-          user_id: userId,
-          is_host: isHost,
-          joined_at: new Date().toISOString()
-        }
-      ]);
-
-    if (insertError && insertError.code !== '23505' && !insertError.message?.includes('duplicate key')) {
-      console.error('[LobbyRepository] joinCommonRoom - Error inserting RoomMembers record:', insertError);
-      throw insertError;
-    }
-
-    console.log(`[LobbyRepository] Successfully joined user ${userId} to room ${roomCode} (Host: ${isHost})`);
     return room as DbRoom;
   }
 }

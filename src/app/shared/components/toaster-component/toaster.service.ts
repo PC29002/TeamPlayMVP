@@ -1,6 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, isDevMode } from '@angular/core';
 import { Subject } from 'rxjs';
 import { ToastMessage } from './toaster.model';
+
+const RAW_DB_ERROR_PATTERN =
+  /database query error\s*\(|pgrst\d+|postgresql|sqlstate|\b23505\b|\b42501\b/i;
+const SAFE_FALLBACK_TOAST = 'Something went wrong. Please try again.';
 
 @Injectable({
   providedIn: 'root'
@@ -15,8 +19,20 @@ export class ToasterService {
   add(message: ToastMessage): void {
     this.toastSource.next({
       ...message,
+      detail: this.sanitizeDetail(message.detail),
       id: message.id ?? Date.now()
     });
+  }
+
+  private sanitizeDetail(detail?: string): string | undefined {
+    if (!detail) return detail;
+    if (RAW_DB_ERROR_PATTERN.test(detail)) {
+      if (isDevMode()) {
+        console.error('[ToasterService] Blocked raw database error from UI toast:', detail);
+      }
+      return SAFE_FALLBACK_TOAST;
+    }
+    return detail;
   }
 
   addAll(messages: ToastMessage[]): void {

@@ -1,17 +1,16 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { LoginJoinService } from '../../modules/login-join-game/service/login-join.service';
+import { AuthSessionService } from '../authentication/auth-session.service';
 
-export const authGuard: CanActivateFn = (route, state) => {
-  const loginService = inject(LoginJoinService);
+export const authGuard: CanActivateFn = async (_route, state) => {
+  const authSession = inject(AuthSessionService);
   const router = inject(Router);
 
-  const loggedIn = loginService.isLoggedIn();
-
-  // If the user is logged in (signal value is not null), allow access
-  if (loggedIn) {
+  if (await authSession.verifySession()) {
     return true;
   }
+
+  authSession.clearSession();
 
   // Prevent infinite redirect loops if already targeting login or root
   if (state.url === '/' || state.url.startsWith('/login')) {
@@ -19,12 +18,12 @@ export const authGuard: CanActivateFn = (route, state) => {
   }
 
   return router.createUrlTree(['/login'], {
-    queryParams: { returnUrl: state.url }
+    queryParams: { returnUrl: state.url },
   });
 };
 
-export const guestGuard: CanActivateFn = (route) => {
-  const loginService = inject(LoginJoinService);
+export const guestGuard: CanActivateFn = async (route) => {
+  const authSession = inject(AuthSessionService);
   const router = inject(Router);
 
   // Allow navigation to login if explicitly logging out or switching players
@@ -32,8 +31,10 @@ export const guestGuard: CanActivateFn = (route) => {
     return true;
   }
 
-  if (loginService.isLoggedIn()) {
+  if (await authSession.verifySession()) {
     return router.createUrlTree(['/lobby']);
   }
+
+  authSession.clearSession();
   return true;
 };

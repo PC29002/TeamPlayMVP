@@ -5,42 +5,29 @@
 
 .join-btn {
   width: 100%;
-  box-sizing: border-box;
-  padding: 0.875rem 1.5rem;
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  padding: 0.75rem 1rem;
+  background-color: #2563eb; /* Professional blue */
   color: #ffffff;
-  background-color: #4f46e5;
   border: none;
-  border-radius: 0.75rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
-  outline: none;
-  transition:
-    background-color 0.2s ease,
-    transform 0.1s ease,
-    box-shadow 0.2s ease,
-    opacity 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+  box-sizing: border-box;
 }
 
 .join-btn:hover:not(:disabled) {
-  background-color: #4338ca;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-}
-
-.join-btn:focus-visible {
-  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.35);
+  background-color: #1d4ed8;
 }
 
 .join-btn:active:not(:disabled) {
-  background-color: #3730a3;
   transform: scale(0.98);
 }
 
 .join-btn:disabled {
-  background-color: #cbd5e1;
-  color: #94a3b8;
+  background-color: #9ca3af;
+  color: #f3f4f6;
   cursor: not-allowed;
+  opacity: 0.8;
 }

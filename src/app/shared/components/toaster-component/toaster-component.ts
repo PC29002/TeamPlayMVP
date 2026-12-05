@@ -1,7 +1,8 @@
 import {
   Component,
   OnInit,
-  OnDestroy
+  OnDestroy,
+  signal,
 } from '@angular/core';
 
 import {
@@ -56,7 +57,7 @@ export interface ToastMessage {
 })
 export class ToasterComponent implements OnInit, OnDestroy {
 
-  messages: ToastMessage[] = [];
+  readonly messages = signal<ToastMessage[]>([]);
 
   private subscription?: Subscription;
 
@@ -79,7 +80,7 @@ export class ToasterComponent implements OnInit, OnDestroy {
 
     this.subscription?.unsubscribe();
 
-    this.messages.forEach(msg => {
+    this.messages().forEach(msg => {
 
       if (msg.timerId) {
         clearTimeout(msg.timerId);
@@ -105,10 +106,10 @@ export class ToasterComponent implements OnInit, OnDestroy {
       closing: false
     };
 
-    this.messages = [
-      ...this.messages,
+    this.messages.update(current => [
+      ...current,
       clonedMessage
-    ];
+    ]);
 
     if (!clonedMessage.sticky) {
 
@@ -178,7 +179,7 @@ export class ToasterComponent implements OnInit, OnDestroy {
   close(id: number): void {
 
     const message =
-      this.messages.find(
+      this.messages().find(
         m => m.id === id
       );
 
@@ -198,10 +199,11 @@ export class ToasterComponent implements OnInit, OnDestroy {
 
     setTimeout(() => {
 
-      this.messages =
-        this.messages.filter(
+      this.messages.update(current =>
+        current.filter(
           msg => msg.id !== id
-        );
+        )
+      );
 
     }, 250);
   }
@@ -214,7 +216,7 @@ export class ToasterComponent implements OnInit, OnDestroy {
 
   clear(): void {
 
-    this.messages.forEach(msg => {
+    this.messages().forEach(msg => {
 
       if (msg.timerId) {
 
@@ -226,12 +228,12 @@ export class ToasterComponent implements OnInit, OnDestroy {
 
     });
 
-    this.messages = [];
+    this.messages.set([]);
   }
 
   clearByKey(key: string): void {
 
-    this.messages
+    this.messages()
       .filter(m => m.key === key)
       .forEach(m => {
 
@@ -245,10 +247,11 @@ export class ToasterComponent implements OnInit, OnDestroy {
 
       });
 
-    this.messages =
-      this.messages.filter(
+    this.messages.update(current =>
+      current.filter(
         m => m.key !== key
-      );
+      )
+    );
   }
 
   trackById(

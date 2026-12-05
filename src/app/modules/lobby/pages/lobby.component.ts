@@ -82,8 +82,10 @@ export class LobbyComponent implements OnInit, OnDestroy {
     if (!confirmed) {
       return;
     }
-    this.loginService.logout();
-    await this.router.navigate(['/login']);
+    const result = await this.loginService.logout();
+    if (!result.success) {
+      console.error('[LobbyComponent] Logout failed:', result.error);
+    }
     this.cdr.markForCheck();
   }
 }
