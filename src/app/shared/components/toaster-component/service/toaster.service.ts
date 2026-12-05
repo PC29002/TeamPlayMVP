@@ -1,6 +1,6 @@
 import { Injectable, isDevMode } from '@angular/core';
 import { Subject } from 'rxjs';
-import { ToastMessage } from './toaster.model';
+import { ToastMessage } from '../models/toaster.model';
 
 const RAW_DB_ERROR_PATTERN =
   /database query error\s*\(|pgrst\d+|postgresql|sqlstate|\b23505\b|\b42501\b/i;

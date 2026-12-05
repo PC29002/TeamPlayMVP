@@ -11,11 +11,18 @@ import { PlayerRepository, UserData } from '../../../core/repository/player.repo
 import { LobbyRepository } from '../../../core/repository/lobby.repository';
 import { SupabaseService } from '../../../core/services/supabase.service';
 import { LobbyService } from '../../lobby/service/lobby.service';
-import { ToasterService } from '../../../shared/components/toaster-component/toaster.service';
+import { ToasterService } from '../../../shared/components/toaster-component/service/toaster.service';
+import { ScreenLoaderService } from '../../../shared/components/screen-loader-component/service/screen-loader.service';
 import {
   normalizeUsername,
   validateUsername,
 } from '../../../shared/validators/username.validator';
+
+/**
+ * Deterministic hold before hiding the overlay so the toast slide-in (~150-200ms)
+ * finishes and remains readable as the loader fades out.
+ */
+const LOADER_SETTLE_MS = 250;
 
 @Injectable({
   providedIn: 'root',
@@ -27,6 +34,7 @@ export class LoginJoinService {
   private readonly supabaseService = inject(SupabaseService);
   private readonly lobbyService = inject(LobbyService);
   private readonly toasterService = inject(ToasterService);
+  private readonly screenLoader = inject(ScreenLoaderService);
 
   private readonly _isJoining = signal(false);
   readonly isJoining = this._isJoining.asReadonly();
@@ -65,14 +73,15 @@ export class LoginJoinService {
       };
     }
 
-    this._isJoining.set(true);
-    try {
-      const normalized = this.normalizeUsername(playerName);
-      const validation = this.validateUsername(normalized);
-      if (!validation.isValid) {
-        return this.failJoin('INVALID_USERNAME');
-      }
+    const normalized = this.normalizeUsername(playerName);
+    const validation = this.validateUsername(normalized);
+    if (!validation.isValid) {
+      return this.failJoin('INVALID_USERNAME');
+    }
 
+    this._isJoining.set(true);
+    this.screenLoader.show('Joining game…');
+    try {
       // 1. Browser-level check: Reject if a different active session exists in this browser profile
       const existingPlayer = this.authSession.currentPlayer();
       if (existingPlayer && existingPlayer.name.toLowerCase() !== normalized.toLowerCase()) {
@@ -108,7 +117,10 @@ export class LoginJoinService {
     } catch (error: unknown) {
       return this.failJoinFromRawError(error);
     } finally {
+      // Let the toast animate in before the overlay lifts.
+      await this.delay(LOADER_SETTLE_MS);
       this._isJoining.set(false);
+      this.screenLoader.hide();
     }
   }
 
@@ -189,5 +201,9 @@ export class LoginJoinService {
     }
     const errorCode = mapLoginJoinError(error);
     return this.failJoin(errorCode);
+  }
+
+  private delay(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }

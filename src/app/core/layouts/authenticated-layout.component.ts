@@ -1,7 +1,7 @@
 import { Component, inject, ChangeDetectionStrategy, signal, computed } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AuthSessionService } from '../authentication/auth-session.service';
-import { ToasterService } from '../../shared/components/toaster-component/toaster.service';
+import { ToasterService } from '../../shared/components/toaster-component/service/toaster.service';
 
 
 @Component({

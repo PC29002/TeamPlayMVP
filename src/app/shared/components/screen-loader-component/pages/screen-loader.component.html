@@ -1,0 +1,24 @@
+<div
+  class="screen-loader"
+  role="status"
+  aria-live="polite"
+  [attr.aria-label]="currentMessage()"
+>
+  <div class="screen-loader__backdrop"></div>
+
+  <div class="screen-loader__content">
+    <div class="screen-loader__spinner" [class.reduced-motion]="prefersReducedMotion">
+      <span class="screen-loader__ring"></span>
+      <span class="screen-loader__ring"></span>
+      <span class="screen-loader__ring"></span>
+    </div>
+
+    <p class="screen-loader__message">{{ currentMessage() }}</p>
+
+    @if (!prefersReducedMotion) {
+      <div class="screen-loader__bar">
+        <span class="screen-loader__bar-fill"></span>
+      </div>
+    }
+  </div>
+</div>

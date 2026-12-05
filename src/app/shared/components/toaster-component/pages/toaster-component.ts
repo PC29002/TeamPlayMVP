@@ -1,21 +1,7 @@
-import {
-  Component,
-  OnInit,
-  OnDestroy,
-  signal,
-} from '@angular/core';
-
-import {
-  CommonModule
-} from '@angular/common';
-
-import {
-  Subscription
-} from 'rxjs';
-
-import {
-  ToasterService
-} from './toaster.service';
+import { Component, OnInit, OnDestroy, signal, } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Subscription } from 'rxjs';
+import { ToasterService } from '../service/toaster.service';
 
 export interface ToastMessage {
 

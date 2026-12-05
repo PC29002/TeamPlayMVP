@@ -2,8 +2,11 @@ import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angul
 import { Router } from '@angular/router';
 import { PlayerRepository } from '../repository/player.repository';
 import { SupabaseService } from '../services/supabase.service';
+import { ScreenLoaderService } from '../../shared/components/screen-loader-component/service/screen-loader.service';
 import { AuthenticatedPlayer, LogoutResult } from './auth.models';
 import { SessionLifecycleService } from './session-lifecycle.service';
+
+const LOGOUT_LOADER_SETTLE_MS = 250;
 
 type BeforeSignOutHook = () => Promise<void> | void;
 
@@ -16,6 +19,7 @@ export class AuthSessionService {
   private readonly playerRepository = inject(PlayerRepository);
   private readonly supabaseService = inject(SupabaseService);
   private readonly lifecycle = inject(SessionLifecycleService);
+  private readonly screenLoader = inject(ScreenLoaderService);
 
   private readonly STORAGE_KEY = 'tp_player';
   private readonly CHANNEL_NAME = 'tp_auth_channel';
@@ -93,6 +97,7 @@ export class AuthSessionService {
 
     this._isSigningOut.set(true);
     this.lifecycle.stopHeartbeat();
+    this.screenLoader.show('Signing out…');
     const player = this._currentPlayer() || this.getStoredPlayer();
     let releasedPlayerLock = false;
 
@@ -112,6 +117,15 @@ export class AuthSessionService {
       }
 
       await this.supabaseService.signOut();
+
+      this.clearSession();
+      this.broadcastMessage({ type: 'LOGOUT' });
+
+      const currentUrl = this.router.url;
+      if (!currentUrl || !currentUrl.startsWith('/login')) {
+        await this.router.navigate(['/login']);
+      }
+      return { success: true };
     } catch (error: unknown) {
       const message =
         error instanceof Error ? error.message : 'Logout failed.';
@@ -128,17 +142,10 @@ export class AuthSessionService {
       console.error('[AuthSessionService] Logout failed:', error);
       return { success: false, error: message };
     } finally {
+      await new Promise((resolve) => setTimeout(resolve, LOGOUT_LOADER_SETTLE_MS));
       this._isSigningOut.set(false);
+      this.screenLoader.hide();
     }
-
-    this.clearSession();
-    this.broadcastMessage({ type: 'LOGOUT' });
-
-    const currentUrl = this.router.url;
-    if (!currentUrl || !currentUrl.startsWith('/login')) {
-      await this.router.navigate(['/login']);
-    }
-    return { success: true };
   }
 
   private initSessionLifecycle(): void {
