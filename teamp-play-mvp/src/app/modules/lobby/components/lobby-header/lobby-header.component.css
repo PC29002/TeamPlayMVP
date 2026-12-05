@@ -1,0 +1,64 @@
+.lobby-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #ffffff;
+  padding: 16px 24px;
+  border-bottom: 2px solid #eaeedf;
+}
+
+.brand-group {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.brand-logo {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #2c3e50;
+}
+
+.room-theme {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #7f8c8d;
+  letter-spacing: 1px;
+}
+
+.room-status-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.9rem;
+}
+
+.room-label {
+  color: #2c3e50;
+}
+
+.code {
+  color: #6c5ce7;
+  font-weight: 700;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: #bdc3c7;
+}
+
+.status.connected {
+  color: #2ecc71;
+}
+
+.status-indicator-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: currentColor;
+}

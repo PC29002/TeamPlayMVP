@@ -1,0 +1,39 @@
+<div class="arena-page-container">
+  <div class="arena-terminal-card">
+
+    <!-- Top Header -->
+    <app-arena-header [info]="headerInfo()"></app-arena-header>
+
+    <!-- 3-Column Arena Body -->
+    <main class="arena-grid">
+      <div class="grid-col left-col">
+        <app-player-leaderboard
+          [players]="players()"
+          [totalCount]="totalPlayers()"
+        ></app-player-leaderboard>
+      </div>
+
+      <div class="grid-col center-col">
+        <app-question-board
+          [question]="activeQuestion()"
+          [formattedTime]="formattedTime()"
+          [selectedOption]="selectedOption()"
+          [isSubmitted]="isSubmitted()"
+          (optionSelect)="onOptionSelected($event)"
+          (submitAnswer)="onAnswerSubmitted()"
+        ></app-question-board>
+      </div>
+
+      <div class="grid-col right-col">
+        <app-live-chat
+          [messages]="chatMessages()"
+          (sendMessage)="onChatMessageSent($event)"
+        ></app-live-chat>
+      </div>
+    </main>
+
+    <!-- Bottom Status Footer -->
+    <app-arena-footer [score]="userScore()"></app-arena-footer>
+
+  </div>
+</div>

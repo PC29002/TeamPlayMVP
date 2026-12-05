@@ -1,0 +1,20 @@
+<section class="members-panel">
+  <div class="members-header">
+    <h3 class="panel-title">MEMBERS ONLINE</h3>
+    <span class="count-tag">Total: {{ totalCount }}</span>
+  </div>
+
+  <ul class="members-list">
+    @for (member of members; track member.id) {
+      <li class="member-item">
+        <span class="presence-indicator" [class.online]="member.isOnline"></span>
+        <span class="member-name">{{ member.name }}</span>
+        @if (member.isHost) {
+          <span class="host-badge">(HOST)</span>
+        }
+      </li>
+    }
+  </ul>
+
+  <button class="view-all-btn">VIEW ALL</button>
+</section>

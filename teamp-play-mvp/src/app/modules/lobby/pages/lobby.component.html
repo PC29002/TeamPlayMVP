@@ -1,0 +1,35 @@
+<div class="lobby-page-container">
+  <div class="lobby-terminal-wrapper">
+
+    <!-- Header panel component -->
+    <app-lobby-header [room]="roomInfo()"></app-lobby-header>
+
+    <!-- Split Layout Panels -->
+    <main class="lobby-grid">
+      <div class="grid-panel left-panel">
+        <app-game-queue
+          [games]="gamesList()"
+          (select)="onGameCardSelect($event)"
+        ></app-game-queue>
+      </div>
+
+      <div class="grid-panel center-panel">
+        <app-game-viewport
+          [activeGame]="activeGame()"
+          (joinArena)="enterArena()"
+        ></app-game-viewport>
+      </div>
+
+      <div class="grid-panel right-panel">
+        <app-members-list
+          [members]="membersList()"
+          [totalCount]="totalMembersOnline()"
+        ></app-members-list>
+      </div>
+    </main>
+
+    <!-- Footer dashboard component -->
+    <app-lobby-footer [currentUsername]="currentPlayerName()"></app-lobby-footer>
+
+  </div>
+</div>

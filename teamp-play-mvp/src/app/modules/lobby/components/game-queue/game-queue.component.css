@@ -1,0 +1,110 @@
+.queue-panel {
+  padding: 20px;
+  background-color: #fcfcfc;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.panel-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #95a5a6;
+  letter-spacing: 1px;
+  margin: 0 0 16px 0;
+}
+
+.queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.game-card {
+  display: flex;
+  gap: 12px;
+  background-color: #ffffff;
+  border: 1.5px solid #ecf0f1;
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.card-num {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #bdc3c7;
+}
+
+.card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.game-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #34495e;
+  margin: 0;
+}
+
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #95a5a6;
+}
+
+.tag-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #cbd5e1;
+}
+
+/* LIVE state customizations */
+.game-card.live {
+  border-color: #6c5ce7;
+  background-color: rgba(108, 92, 231, 0.02);
+}
+
+.game-card.live .card-num,
+.game-card.live .game-title {
+  color: #6c5ce7;
+}
+
+.game-card.live .status-tag {
+  color: #e74c3c;
+}
+
+.game-card.live .tag-indicator {
+  background-color: #e74c3c;
+  animation: pulse 1.5s infinite;
+}
+
+/* UP NEXT state customizations */
+.game-card.up-next {
+  border-color: #2ecc71;
+}
+
+.game-card.up-next .status-tag {
+  color: #2ecc71;
+}
+
+.game-card.up-next .tag-indicator {
+  background-color: #2ecc71;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { opacity: 0.4; }
+}

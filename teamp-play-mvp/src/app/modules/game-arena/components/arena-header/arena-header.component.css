@@ -1,0 +1,46 @@
+.arena-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px;
+  background-color: #ffffff;
+  border-bottom: 2px solid #eaeedf;
+  font-size: 0.9rem;
+}
+
+.brand-logo {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #2c3e50;
+}
+
+.game-title {
+  font-weight: 800;
+  color: #6c5ce7;
+  letter-spacing: 1px;
+}
+
+.round-badge {
+  font-weight: 700;
+  color: #34495e;
+  background: #f1f2f6;
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+.online-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #2ecc71;
+}
+
+.online-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #2ecc71;
+  border-radius: 50%;
+}

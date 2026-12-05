@@ -1,0 +1,346 @@
+/* ==========================
+   TOAST CONTAINER
+========================== */
+
+.toast-container {
+    position: fixed;
+    z-index: 9999;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 1rem;
+
+    width: 24rem;
+
+    pointer-events: none;
+}
+
+/* ==========================
+   POSITIONS
+========================== */
+
+.top-right {
+    top: 1rem;
+    right: 1rem;
+}
+
+.top-left {
+    top: 1rem;
+    left: 1rem;
+}
+
+.top-center {
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.bottom-right {
+    bottom: 1rem;
+    right: 1rem;
+}
+
+.bottom-left {
+    bottom: 1rem;
+    left: 1rem;
+}
+
+.bottom-center {
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.center {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* ==========================
+   TOAST
+========================== */
+
+.toast-message {
+
+    position: relative;
+
+    overflow: hidden;
+
+    pointer-events: auto;
+
+    min-width: 20rem;
+
+    background: #ffffff;
+
+    border-radius: 8px;
+
+    box-shadow:
+        0 10px 25px rgba(0, 0, 0, 0.15);
+
+    border-left: 6px solid transparent;
+
+    animation:
+        toastEnter 250ms ease-out;
+
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.toast-message:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 16px 30px rgba(0, 0, 0, 0.2);
+}
+
+/* ==========================
+   CONTENT
+========================== */
+
+.toast-content {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 1rem;
+
+    padding: 1rem;
+}
+
+/* ==========================
+   ICON
+========================== */
+
+.toast-icon {
+
+    width: 24px;
+
+    height: 24px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    font-size: 1.1rem;
+
+    font-weight: 700;
+}
+
+/* ==========================
+   TEXT
+========================== */
+
+.toast-text {
+    flex: 1;
+}
+
+.toast-summary {
+
+    font-size: 0.95rem;
+
+    font-weight: 600;
+
+    color: #111827;
+
+    margin-bottom: .35rem;
+}
+
+.toast-detail {
+
+    font-size: .85rem;
+
+    color: #6b7280;
+
+    line-height: 1.4;
+}
+
+/* ==========================
+   CLOSE BUTTON
+========================== */
+
+.toast-close {
+
+    background: transparent;
+
+    border: none;
+
+    cursor: pointer;
+
+    width: 28px;
+
+    height: 28px;
+
+    color: #6b7280;
+
+    transition: .2s;
+
+    border-radius: 50%;
+}
+
+.toast-close:hover {
+
+    background: rgba(0,0,0,.06);
+
+    color: #111827;
+}
+
+/* ==========================
+   SUCCESS
+========================== */
+
+.toast-message.success {
+    border-left-color: #22c55e;
+}
+
+.success-icon {
+    color: #22c55e;
+}
+
+/* ==========================
+   ERROR
+========================== */
+
+.toast-message.error {
+    border-left-color: #ef4444;
+}
+
+.error-icon {
+    color: #ef4444;
+}
+
+/* ==========================
+   WARNING
+========================== */
+
+.toast-message.warn {
+    border-left-color: #f59e0b;
+}
+
+.warn-icon {
+    color: #f59e0b;
+}
+
+/* ==========================
+   INFO
+========================== */
+
+.toast-message.info {
+    border-left-color: #3b82f6;
+}
+
+.info-icon {
+    color: #3b82f6;
+}
+
+/* ==========================
+   PROGRESS BAR
+========================== */
+
+.toast-progress {
+
+    height: 4px;
+
+    width: 100%;
+
+    background: rgba(0,0,0,.08);
+}
+
+.toast-progress-value {
+
+    height: 100%;
+
+    width: 100%;
+
+    background: currentColor;
+
+    animation-name: progressShrink;
+
+    animation-timing-function: linear;
+
+    animation-fill-mode: forwards;
+}
+
+.success .toast-progress-value {
+    background: #22c55e;
+}
+
+.error .toast-progress-value {
+    background: #ef4444;
+}
+
+.warn .toast-progress-value {
+    background: #f59e0b;
+}
+
+.info .toast-progress-value {
+    background: #3b82f6;
+}
+
+/* ==========================
+   ANIMATIONS
+========================== */
+
+@keyframes toastEnter {
+
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes toastLeave {
+
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}
+
+@keyframes progressShrink {
+
+    from {
+        width: 100%;
+    }
+
+    to {
+        width: 0%;
+    }
+}
+
+/* ==========================
+   RESPONSIVE
+========================== */
+
+@media (max-width: 768px) {
+
+    .toast-container {
+
+        width: calc(100vw - 2rem);
+
+        left: 1rem !important;
+        right: 1rem !important;
+
+        transform: none !important;
+    }
+
+    .toast-message {
+        min-width: 100%;
+    }
+}

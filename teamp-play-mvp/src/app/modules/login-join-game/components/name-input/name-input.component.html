@@ -1,0 +1,13 @@
+<div class="input-wrapper">
+  <label for="player-name-input" class="sr-only">Player Name</label>
+  <input
+    id="player-name-input"
+    type="text"
+    class="name-input"
+    placeholder="Enter your name"
+    maxlength="24"
+    autocomplete="off"
+    spellcheck="false"
+    (input)="onInput($event)"
+  />
+</div>

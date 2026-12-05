@@ -1,0 +1,12 @@
+<main class="login-join-container">
+  <div class="login-card-wrapper">
+    <app-login-header></app-login-header>
+    <app-name-input (nameChange)="onNameEntered($event)"></app-name-input>
+    @if (errorMessage()) {
+      <div class="auth-error-feedback" role="alert" style="color: #ff5252; font-size: 0.85rem; text-align: center; margin: 4px 0 10px 0;">
+        {{ errorMessage() }}
+      </div>
+    }
+    <app-join-button [disabled]="!canJoin()" (join)="onJoinGame()"></app-join-button>
+  </div>
+</main>

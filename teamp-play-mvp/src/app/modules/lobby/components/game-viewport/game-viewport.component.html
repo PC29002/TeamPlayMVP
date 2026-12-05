@@ -1,0 +1,27 @@
+<section class="viewport-panel">
+  <h3 class="panel-title">CURRENTLY PLAYING</h3>
+
+  <div class="viewport-content">
+    @if (activeGame) {
+      <div class="active-game-container">
+        <div class="game-meta-badge">GUESS THE GAME</div>
+        <h2 class="active-game-title">{{ activeGame.title }}</h2>
+        <p class="round-counter">Round 01 / 08</p>
+
+        <!-- ⚡ FIXED: Converted static div into a clickable, styled action button -->
+        <button
+          class="status-banner clickable-action"
+          (click)="enterArena()"
+          type="button"
+        >
+          <div class="pulse-loader"></div>
+          <span class="banner-text">ENTER GAME ARENA ➔</span>
+        </button>
+      </div>
+    } @else {
+      <div class="no-game-placeholder">
+        <p>No active game currently running.</p>
+      </div>
+    }
+  </div>
+</section>

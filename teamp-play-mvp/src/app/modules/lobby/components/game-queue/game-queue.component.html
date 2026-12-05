@@ -1,0 +1,23 @@
+<section class="queue-panel">
+  <h3 class="panel-title">GAMES IN QUEUE</h3>
+
+  <div class="queue-list">
+    @for (game of games; track game.id) {
+      <div
+        class="game-card"
+        [class.live]="game.status === 'LIVE'"
+        [class.up-next]="game.status === 'UP NEXT'"
+        (click)="select.emit(game.id)"
+      >
+        <div class="card-num">{{ game.id }}</div>
+        <div class="card-details">
+          <h4 class="game-title">{{ game.title }}</h4>
+          <span class="status-tag">
+            <span class="tag-indicator"></span>
+            {{ game.status }}
+          </span>
+        </div>
+      </div>
+    }
+  </div>
+</section>

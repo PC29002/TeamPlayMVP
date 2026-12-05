@@ -1,0 +1,11 @@
+<header class="arena-header">
+  <div class="brand-logo">TEAMPLAY</div>
+  <div class="game-title">{{ info.gameTitle }}</div>
+  <div class="round-badge">
+    ROUND {{ formatRound(info.currentRound) }} / {{ formatRound(info.totalRounds) }}
+  </div>
+  <div class="online-status">
+    <span class="online-dot"></span>
+    {{ info.playersOnline }} PLAYERS ONLINE
+  </div>
+</header>

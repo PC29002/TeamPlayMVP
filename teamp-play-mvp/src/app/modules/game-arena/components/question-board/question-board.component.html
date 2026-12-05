@@ -1,0 +1,56 @@
+<section class="question-panel">
+  <div class="question-header">
+    <h3 class="category-title">{{ question.categoryTitle }}</h3>
+    <p class="question-number">QUESTION {{ formatQuestionNum(question.questionNumber) }}</p>
+  </div>
+
+  <!-- Emoji Clue Box -->
+  <div class="emoji-stage">
+    <div class="emoji-icons">{{ question.emojis }}</div>
+    <p class="prompt-text">{{ question.promptText }}</p>
+  </div>
+
+  <!-- Countdown Timer -->
+  <div class="timer-section">
+    <span class="timer-label">TIME LEFT</span>
+    <span class="timer-clock" [class.urgent]="question.timeLeftSeconds <= 5">
+      {{ formattedTime }}
+    </span>
+  </div>
+
+  <!-- Answer Options -->
+  <div class="options-container">
+    <h4 class="options-heading">ANSWER OPTIONS</h4>
+    <div class="options-grid">
+      @for (opt of question.options; track opt.key) {
+        <button
+          type="button"
+          class="option-btn"
+          [class.selected]="selectedOption === opt.key"
+          [disabled]="isSubmitted || question.timeLeftSeconds === 0"
+          (click)="optionSelect.emit(opt.key)"
+        >
+          <span class="radio-circle"></span>
+          <span class="option-text">{{ opt.key }}. {{ opt.label }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Submit Controls -->
+  <div class="submission-footer">
+    <button
+      type="button"
+      class="submit-btn"
+      [disabled]="!selectedOption || isSubmitted || question.timeLeftSeconds === 0"
+      (click)="submitAnswer.emit()"
+    >
+      {{ isSubmitted ? 'ANSWER LOCKED' : 'SUBMIT ANSWER' }}
+    </button>
+
+    <div class="waiting-status" [class.submitted]="isSubmitted">
+      <span class="status-circle"></span>
+      <span>{{ isSubmitted ? 'Answer submitted! Waiting for round to end...' : 'Waiting for your answer' }}</span>
+    </div>
+  </div>
+</section>

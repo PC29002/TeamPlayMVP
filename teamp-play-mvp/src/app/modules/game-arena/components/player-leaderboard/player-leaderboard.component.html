@@ -1,0 +1,16 @@
+<section class="leaderboard-panel">
+  <h3 class="panel-title">PLAYERS</h3>
+  <p class="total-label">Total: {{ totalCount }}</p>
+
+  <ul class="player-list">
+    @for (player of players; track player.id) {
+      <li class="player-card">
+        <div class="player-row">
+          <span class="status-dot" [class.online]="player.isOnline"></span>
+          <span class="player-name">{{ player.name }}</span>
+        </div>
+        <div class="player-points">{{ player.points }} points</div>
+      </li>
+    }
+  </ul>
+</section>

@@ -1,0 +1,44 @@
+.arena-page-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f1f2f6;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.arena-terminal-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1240px;
+  height: 92vh;
+  background-color: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+}
+
+.arena-grid {
+  display: grid;
+  grid-template-columns: 240px 1fr 280px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.grid-col {
+  overflow-y: auto;
+}
+
+.left-col {
+  border-right: 2px solid #eaeedf;
+}
+
+.right-col {
+  border-left: 2px solid #eaeedf;
+}
+
+.center-col {
+  background-color: #ffffff;
+}

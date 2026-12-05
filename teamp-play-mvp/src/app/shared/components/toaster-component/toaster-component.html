@@ -1,0 +1,87 @@
+<div class="toast-container top-right">
+
+    @for (message of messages; track message.id) {
+
+    <div
+        class="toast-message"
+        [ngClass]="message.severity">
+
+        <div class="toast-content">
+
+            <!-- Icon -->
+
+            <div class="toast-icon">
+
+                @switch(message.severity) {
+
+                    @case('success') {
+                        <i class="icon success-icon">✓</i>
+                    }
+
+                    @case('error') {
+                        <i class="icon error-icon">✕</i>
+                    }
+
+                    @case('warn') {
+                        <i class="icon warn-icon">⚠</i>
+                    }
+
+                    @case('info') {
+                        <i class="icon info-icon">ℹ</i>
+                    }
+
+                }
+
+            </div>
+
+            <!-- Text -->
+
+            <div class="toast-text">
+
+                <div class="toast-summary">
+                    {{ message.summary }}
+                </div>
+
+                @if(message.detail) {
+
+                <div class="toast-detail">
+                    {{ message.detail }}
+                </div>
+
+                }
+
+            </div>
+
+            <!-- Close -->
+
+            <button
+                type="button"
+                class="toast-close"
+                (click)="remove(message.id)">
+
+                ✕
+
+            </button>
+
+        </div>
+
+        <!-- Progress Bar -->
+
+        @if(!message.sticky) {
+
+        <div class="toast-progress">
+
+            <div
+                class="toast-progress-value"
+                [style.animation-duration.ms]="message.life || 3000">
+            </div>
+
+        </div>
+
+        }
+
+    </div>
+
+    }
+
+</div>
