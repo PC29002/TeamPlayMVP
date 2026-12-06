@@ -2,38 +2,224 @@
   <div class="arena-terminal-card">
 
     <!-- Top Header -->
-    <app-arena-header [info]="headerInfo()"></app-arena-header>
+    <app-arena-header
+      [info]="headerInfo()"
+      [currentLanguage]="currentLanguage()"
+      [sessionStatus]="sessionStatus()"
+      [roomCode]="currentRoom()?.room_code ?? null"
+      [gamePosition]="currentGamePosition()"
+    ></app-arena-header>
+
+    <!-- Error / Realtime Warning Banner -->
+    @if (error() || realtimeError()) {
+      <div class="arena-error-banner" role="alert">
+        <span>{{ error() || realtimeError() }}</span>
+        <button type="button" class="arena-btn arena-btn-secondary" (click)="returnToLobby()">
+          Return to Lobby
+        </button>
+      </div>
+    }
 
     <!-- 3-Column Arena Body -->
     <main class="arena-grid">
       <div class="grid-col left-col">
         <app-player-leaderboard
-          [players]="players()"
+          [players]="leaderboardPlayers()"
           [totalCount]="totalPlayers()"
+          [isLoading]="isLoading()"
         ></app-player-leaderboard>
       </div>
 
       <div class="grid-col center-col">
-        <app-question-board
-          [question]="activeQuestion()"
-          [formattedTime]="formattedTime()"
-          [selectedOption]="selectedOption()"
-          [isSubmitted]="isSubmitted()"
-          (optionSelect)="onOptionSelected($event)"
-          (submitAnswer)="onAnswerSubmitted()"
-        ></app-question-board>
+        @if (isLoading() && !currentGameSession()) {
+          <section class="arena-state-panel" aria-live="polite">
+            <h2 class="state-title">Loading Game Arena…</h2>
+            <p class="state-subtitle">Syncing game session, rounds, and leaderboard.</p>
+          </section>
+        } @else if (!currentGameSession()) {
+          <section class="arena-state-panel">
+            @if (allGamesCompleted()) {
+              <span class="state-badge">QUEUE COMPLETE</span>
+              <h2 class="state-title">All Games Completed</h2>
+              <p class="state-subtitle">All four games in this room have been completed.</p>
+            } @else if (roomGameQueue().length > 0 && !queueConfigurationValid()) {
+              <span class="state-badge">QUEUE CONFIGURATION</span>
+              <h2 class="state-title">Game Queue Needs Attention</h2>
+              <p class="state-subtitle">
+                The room queue must contain the four required games in order, with one round per game.
+              </p>
+            } @else {
+              <h2 class="state-title">No Active Game Session</h2>
+              <p class="state-subtitle">
+                @if (liveGame()) {
+                  @if (isHost()) {
+                    {{ hasCompletedGame() ? 'The next queued game is ready.' : 'The first queued game is ready.' }}
+                  } @else {
+                    Waiting for the host to start {{ liveGame()?.game_name }}.
+                  }
+                } @else {
+                  Waiting for the room queue to promote the next game.
+                }
+              </p>
+              @if (isHost() && liveGame() && queueConfigurationValid()) {
+                <button
+                  type="button"
+                  class="arena-btn arena-btn-primary"
+                  [disabled]="isLoading()"
+                  (click)="onCreateGameSession()"
+                >
+                  {{ isLoading() ? 'Creating…' : (hasCompletedGame() ? 'Start Next Game' : 'Create Game Session') }}
+                </button>
+              }
+            }
+          </section>
+        } @else if (sessionStatus() === 'waiting') {
+          <section class="arena-state-panel">
+            <span class="state-badge">SESSION #{{ currentGameSession()?.session_number }} · WAITING</span>
+            <h2 class="state-title">Waiting for Host to Start</h2>
+            <p class="state-subtitle">
+              Players are joining the arena. The host will begin the session shortly.
+            </p>
+            @if (isHost()) {
+              <button
+                type="button"
+                class="arena-btn arena-btn-primary"
+                [disabled]="isLoading()"
+                (click)="onStartGameSession()"
+              >
+                {{ isLoading() ? 'Starting…' : 'Start Game Session' }}
+              </button>
+            }
+          </section>
+        } @else if (sessionStatus() === 'completed' || sessionStatus() === 'cancelled') {
+          <section class="arena-state-panel">
+            <span class="state-badge">
+              {{ sessionStatus() === 'completed' ? 'GAME COMPLETED' : 'GAME CANCELLED' }}
+            </span>
+            <h2 class="state-title">
+              {{ sessionStatus() === 'completed' ? 'Final Results Ready' : 'Session Cancelled' }}
+            </h2>
+            <p class="state-subtitle">
+              Your final score: <strong>{{ userScore() }}</strong> pts. Check the leaderboard for standings.
+            </p>
+            @if (sessionStatus() === 'completed' && allGamesCompleted()) {
+              <p class="state-subtitle">All four games are complete.</p>
+            } @else if (sessionStatus() === 'completed' && isHost() && liveGame()) {
+              <button
+                type="button"
+                class="arena-btn arena-btn-primary"
+                [disabled]="isLoading() || !queueConfigurationValid()"
+                (click)="onCreateGameSession()"
+              >
+                {{ isLoading() ? 'Creating…' : 'Create Next Game Session' }}
+              </button>
+            } @else {
+              <button type="button" class="arena-btn arena-btn-primary" (click)="returnToLobby()">
+                Return to Lobby
+              </button>
+            }
+          </section>
+        } @else {
+          <!-- Session In Progress -->
+          @if (currentRoundStatus() === 'ready' || currentRoundStatus() === 'locked') {
+            <section class="arena-state-panel">
+              <span class="state-badge">
+                ROUND {{ currentRound()?.round_number }} · {{ currentRoundStatus()?.toUpperCase() }}
+              </span>
+              <h2 class="state-title">Round {{ currentRound()?.round_number }} Ready</h2>
+              <p class="state-subtitle">
+                Waiting for the host to start this round.
+              </p>
+              @if (isHost() && nextStartableRoundNumber() !== null) {
+                <button
+                  type="button"
+                  class="arena-btn arena-btn-primary"
+                  [disabled]="isLoading()"
+                  (click)="onStartRound(nextStartableRoundNumber()!)"
+                >
+                  {{ isLoading() ? 'Starting…' : 'Start Round ' + nextStartableRoundNumber() }}
+                </button>
+              }
+            </section>
+          } @else if (currentRoundStatus() === 'completed') {
+            <section class="arena-state-panel">
+              <span class="state-badge">ROUND {{ currentRound()?.round_number }} COMPLETED</span>
+              <h2 class="state-title">Round Complete</h2>
+              <p class="state-subtitle">
+                Check the leaderboard for updated scores.
+              </p>
+              @if (isHost() && nextStartableRoundNumber() !== null) {
+                <button
+                  type="button"
+                  class="arena-btn arena-btn-primary"
+                  [disabled]="isLoading()"
+                  (click)="onStartRound(nextStartableRoundNumber()!)"
+                >
+                  {{ isLoading() ? 'Starting…' : 'Start Round ' + nextStartableRoundNumber() }}
+                </button>
+              }
+            </section>
+          } @else {
+            <!-- Round In Progress -->
+            <div class="arena-question-wrapper">
+              @if (boardQuestion(); as question) {
+                <app-question-board
+                  [question]="question"
+                  [language]="currentLanguage()"
+                  [secondsRemaining]="questionSecondsRemaining()"
+                  [timerProgress]="questionTimerProgress()"
+                  [isExpired]="isQuestionExpired()"
+                  [selectedOption]="selectedOption()"
+                  [isSubmitted]="hasSubmittedCurrentQuestion()"
+                  [isSubmitting]="isSubmitting()"
+                  [submissionResult]="currentSubmissionResult()"
+                  (optionSelect)="onOptionSelected($event)"
+                  (submitAnswer)="onAnswerSubmitted()"
+                ></app-question-board>
+
+                @if (isSubmitting()) {
+                  <p class="submission-status" aria-live="polite">Submitting answer…</p>
+                } @else if (currentSubmissionResult(); as result) {
+                  <div
+                    class="submission-feedback"
+                    [class.submission-correct]="result.is_correct"
+                    [class.submission-incorrect]="!result.is_correct"
+                    role="status"
+                  >
+                    <span>
+                      {{ result.is_correct ? 'Correct!' : 'Incorrect.' }}
+                      +{{ result.points_awarded }} pts (Total: {{ result.total_points }} pts)
+                    </span>
+                  </div>
+                }
+              } @else {
+                <section class="arena-state-panel" aria-live="polite">
+                  <h2 class="state-title">Loading Question…</h2>
+                  <p class="state-subtitle">Fetching the current question for this round.</p>
+                </section>
+              }
+
+            </div>
+          }
+        }
       </div>
 
-      <div class="grid-col right-col">
-        <app-live-chat
-          [messages]="chatMessages()"
-          (sendMessage)="onChatMessageSent($event)"
-        ></app-live-chat>
-      </div>
     </main>
 
     <!-- Bottom Status Footer -->
-    <app-arena-footer [score]="userScore()"></app-arena-footer>
+    <app-arena-footer
+      [score]="userScore()"
+      [gameStatus]="footerStatus()"
+      [isHost]="isHost()"
+      [isLoading]="isLoading()"
+      [hasSubmitted]="hasSubmittedCurrentQuestion()"
+      [canStartSession]="isHost() && sessionStatus() === 'waiting'"
+      [canStartRound]="isHost() && nextStartableRoundNumber() !== null"
+      [nextRoundNumber]="nextStartableRoundNumber()"
+      [statusMessage]="realtimeError()"
+      (startSession)="onStartGameSession()"
+      (startRound)="onStartRound(nextStartableRoundNumber() ?? undefined)"
+    ></app-arena-footer>
 
   </div>
 </div>

@@ -1,0 +1,42 @@
+
+BEGIN;
+
+DO $$
+DECLARE
+    v_room_id bigint;
+BEGIN
+    SELECT id
+    INTO v_room_id
+    FROM public."Rooms"
+    WHERE room_code = 'TP2026';
+
+    IF v_room_id IS NULL THEN
+        RAISE EXCEPTION 'Room TP2026 not found';
+    END IF;
+
+    -- Delete all game sessions for this room.
+    -- Related round sessions, answers and scores
+    -- are deleted through the existing cascading FKs.
+    DELETE FROM public."GameSessions"
+    WHERE room_id = v_room_id;
+
+    -- Restore the original game queue.
+    UPDATE public."RoomGameQueue"
+    SET
+        status = CASE
+            WHEN queue_position = 1 THEN 'live'
+            WHEN queue_position = 2 THEN 'up_next'
+            ELSE 'upcoming'
+        END,
+        current_round = CASE
+            WHEN queue_position = 1 THEN 1
+            ELSE 0
+        END,
+        started_at = NULL,
+        completed_at = NULL
+    WHERE room_id = v_room_id;
+
+    RAISE NOTICE 'Game Arena reset completed for room TP2026';
+END $$;
+
+COMMIT;

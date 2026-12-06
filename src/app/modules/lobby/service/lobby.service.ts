@@ -239,7 +239,7 @@ export class LobbyService implements OnDestroy {
       if (epoch !== this.initEpoch) return;
 
       this._connectionState.set('CONNECTING');
-      this.activeChannel = this.lobbyRepository.createRoomChannel(room.id, {
+      this.activeChannel = this.lobbyRepository.createRoomChannel(room.id, resolvedUserId, {
         onPresenceSync: () => this.syncPresenceFromChannel(),
         onPresenceJoin: () => this.syncPresenceFromChannel(),
         onPresenceLeave: () => this.syncPresenceFromChannel(),

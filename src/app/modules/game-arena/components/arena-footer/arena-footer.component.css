@@ -1,7 +1,9 @@
 .arena-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 10px 16px;
   padding: 12px 24px;
   background-color: #2c3e50;
   color: #bdc3c7;
@@ -18,8 +20,47 @@
   font-size: 0.95rem;
 }
 
-.luck-msg {
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-btn {
+  padding: 6px 12px;
+  background-color: #6c5ce7;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.footer-btn:hover:not(:disabled) {
+  background-color: #5b4bc4;
+}
+
+.footer-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.footer-btn:focus-visible {
+  outline: 2px solid #f1c40f;
+  outline-offset: 2px;
+}
+
+.footer-status-msg {
   color: #f1c40f;
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
+}
+
+@media (max-width: 768px) {
+  .arena-footer {
+    padding: 10px 16px;
+    font-size: 0.8rem;
+  }
 }

@@ -1,11 +1,33 @@
 <header class="arena-header">
-  <div class="brand-logo">TEAMPLAY</div>
-  <div class="game-title">{{ info.gameTitle }}</div>
-  <div class="round-badge">
-    ROUND {{ formatRound(info.currentRound) }} / {{ formatRound(info.totalRounds) }}
+  <div class="header-left">
+    <div class="brand-logo">TEAMPLAY</div>
+    @if (roomCode) {
+      <span class="room-pill" aria-label="Room code">ROOM {{ roomCode }}</span>
+    }
   </div>
-  <div class="online-status">
-    <span class="online-dot"></span>
-    {{ info.playersOnline }} PLAYERS ONLINE
+
+  <div class="header-center">
+    <div class="game-title">{{ info.gameTitle || 'GAME ARENA' }}</div>
+    @if (gamePosition !== null) {
+      <span class="language-pill" aria-label="Game position">GAME {{ gamePosition }} / 4</span>
+    }
+    @if (currentLanguage) {
+      <span class="language-pill" aria-label="Current language">{{ currentLanguage }}</span>
+    }
+  </div>
+
+  <div class="header-right">
+    <div class="round-badge" aria-label="Current round">
+      ROUND {{ formatRound(info.currentRound || 1) }} / 01
+    </div>
+
+    @if (sessionStatus) {
+      <span class="status-pill" aria-label="Session status">{{ formatStatus(sessionStatus) }}</span>
+    }
+
+    <div class="online-status" aria-label="Active players">
+      <span class="online-dot" aria-hidden="true"></span>
+      <span>{{ info.playersOnline }} PLAYERS</span>
+    </div>
   </div>
 </header>

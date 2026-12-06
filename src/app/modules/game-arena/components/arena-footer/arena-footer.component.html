@@ -2,10 +2,45 @@
   <div class="footer-item">
     GAME: <strong class="live-highlight">{{ gameStatus }}</strong>
   </div>
+
   <div class="footer-item">
     YOUR SCORE: <strong class="score-highlight">{{ score }}</strong>
   </div>
-  <div class="footer-item luck-msg">
-    GOOD LUCK!
+
+  <div class="footer-actions">
+    @if (isHost) {
+      @if (canStartSession) {
+        <button
+          type="button"
+          class="footer-btn"
+          [disabled]="isLoading"
+          (click)="startSession.emit()"
+        >
+          {{ isLoading ? 'STARTING...' : 'START SESSION' }}
+        </button>
+      }
+      @if (canStartRound && nextRoundNumber !== null) {
+        <button
+          type="button"
+          class="footer-btn"
+          [disabled]="isLoading"
+          (click)="startRound.emit()"
+        >
+          {{ isLoading ? 'STARTING...' : 'START ROUND ' + nextRoundNumber }}
+        </button>
+      }
+    }
+
+    @if (!isHost || (!canStartSession && !canStartRound)) {
+      <span class="footer-status-msg">
+        @if (statusMessage) {
+          {{ statusMessage }}
+        } @else if (hasSubmitted) {
+          ANSWER SUBMITTED · WAITING FOR HOST
+        } @else {
+          GOOD LUCK!
+        }
+      </span>
+    }
   </div>
 </footer>

@@ -1,16 +1,26 @@
-<section class="leaderboard-panel">
-  <h3 class="panel-title">PLAYERS</h3>
-  <p class="total-label">Total: {{ totalCount }}</p>
+<section class="leaderboard-panel" aria-label="Player leaderboard">
+  <h3 class="panel-title">LEADERBOARD</h3>
+  <p class="total-label">Online: {{ totalCount }}</p>
 
-  <ul class="player-list">
-    @for (player of players; track player.id) {
+  <ol class="player-list">
+    @for (player of players; track player.id; let rank = $index) {
       <li class="player-card">
         <div class="player-row">
-          <span class="status-dot" [class.online]="player.isOnline"></span>
+          <span class="rank-badge">#{{ rank + 1 }}</span>
+          <span class="status-dot" [class.online]="player.isOnline" aria-hidden="true"></span>
           <span class="player-name">{{ player.name }}</span>
         </div>
-        <div class="player-points">{{ player.points }} points</div>
+        <div class="player-stats">
+          <span class="player-points">{{ player.points }} pts</span>
+          <span class="player-accuracy">
+            {{ player.correctAnswers }} correct · {{ player.incorrectAnswers }} incorrect
+          </span>
+        </div>
+      </li>
+    } @empty {
+      <li class="empty-leaderboard">
+        {{ isLoading ? 'Loading players…' : 'No players online.' }}
       </li>
     }
-  </ul>
+  </ol>
 </section>

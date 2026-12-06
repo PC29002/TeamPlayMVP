@@ -171,7 +171,9 @@ export class LobbyRepository {
         queue_position: row.queue_position,
         status: row.status || 'upcoming',
         current_round: row.current_round ?? 1,
-        total_rounds: row.total_rounds ?? game?.total_rounds ?? 1,
+        // Games is the configured source of truth; RoomGameQueue may retain a
+        // legacy total_rounds value that does not reflect active gameplay rounds.
+        total_rounds: game?.total_rounds ?? row.total_rounds ?? 1,
         started_at: row.started_at ?? null,
         completed_at: row.completed_at ?? null,
         game_name: game?.game_name ?? 'Unknown Game',
@@ -187,12 +189,13 @@ export class LobbyRepository {
    */
   createRoomChannel(
     roomId: number | string,
+    userId: number,
     callbacks: LobbyRealtimeCallbacks,
   ): RealtimeChannel {
     const channelName = `tp_room_${roomId}`;
 
     const channel = this.supabaseService.client.channel(channelName, {
-      config: { private: true },
+      config: { private: true, presence: { key: String(userId) } },
     });
 
     channel
