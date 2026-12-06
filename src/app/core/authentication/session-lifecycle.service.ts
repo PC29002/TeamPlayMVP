@@ -1,5 +1,5 @@
 import { DestroyRef, inject, Injectable } from '@angular/core';
-import { PlayerRepository } from '../repository/player.repository';
+import { PlayerRepository } from '../repository/login/player.repository';
 import { SupabaseService } from '../services/supabase.service';
 
 export const SESSION_HEARTBEAT_INTERVAL_MS = 25_000;
@@ -55,14 +55,11 @@ export class SessionLifecycleService {
   }
 
   /**
-   * Registers a `pagehide` listener that ignores bfcache/reload navigations
+   * Registers a `pagehide` listener that ignores bfcache/reload shortcuts
    * and triggers `rpcKeepalive('set_player_logged_in', { p_logged_in: 0 })`
-   * followed by `onAbruptClose` when the tab/browser closes while logged in.
+   * when the page unloads while logged in.
    */
-  registerAbruptCloseHandler(
-    shouldHandle: () => boolean,
-    onAbruptClose: () => void,
-  ): void {
+  registerAbruptCloseHandler(shouldHandle: () => boolean): void {
     if (typeof window === 'undefined') return;
 
     this.cleanupAbruptCloseListeners?.();
@@ -93,7 +90,6 @@ export class SessionLifecycleService {
       void this.supabaseService.rpcKeepalive('set_player_logged_in', {
         p_logged_in: 0,
       });
-      onAbruptClose();
     };
 
     window.addEventListener('keydown', onKeyDown);

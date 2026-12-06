@@ -1,9 +1,9 @@
 <footer class="lobby-footer">
   <div class="user-meta">
     <span class="label">Joined as:</span>
-    <strong class="username">{{ currentUsername }}</strong>
+    <strong class="username">{{ currentUsername() }}</strong>
   </div>
   <div class="system-status">
-    <span class="status-msg">Waiting for next game...</span>
+    <span class="status-msg">{{ statusMessage() }}</span>
   </div>
 </footer>

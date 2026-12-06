@@ -1,13 +1,16 @@
 <header class="lobby-header">
   <div class="brand-group">
     <span class="brand-logo">TEAMPLAY</span>
-    <span class="room-theme">{{ room.theme }}</span>
+    <span class="room-theme">{{ room().theme }}</span>
   </div>
   <div class="room-status-group">
-    <span class="room-label">Room: <strong class="code">{{ room.code }}</strong></span>
-    <span class="status" [class.connected]="room.status === 'CONNECTED'">
+    <span class="room-label">Room: <strong class="code">{{ room().code }}</strong></span>
+    <span
+      class="status"
+      [class.connected]="connectionState() === 'CONNECTED' && room().status === 'CONNECTED'"
+    >
       <span class="status-indicator-dot"></span>
-      {{ room.status }}
+      {{ connectionState() }}
     </span>
   </div>
 </header>

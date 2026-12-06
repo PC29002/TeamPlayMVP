@@ -1,4 +1,4 @@
-import { UserData } from '../repository/player.repository';
+import { UserData } from '../repository/login/player.repository';
 
 export interface AuthenticatedPlayer {
   id: string;

@@ -7,8 +7,8 @@ import {
 } from '../models/login-join-error.map';
 import { mapUserDataToAuthenticatedPlayer } from '../../../core/authentication/auth.models';
 import { AuthSessionService } from '../../../core/authentication/auth-session.service';
-import { PlayerRepository, UserData } from '../../../core/repository/player.repository';
-import { LobbyRepository } from '../../../core/repository/lobby.repository';
+import { PlayerRepository, UserData } from '../../../core/repository/login/player.repository';
+import { LobbyRepository } from '../../../core/repository/lobby/lobby.repository';
 import { SupabaseService } from '../../../core/services/supabase.service';
 import { LobbyService } from '../../lobby/service/lobby.service';
 import { ToasterService } from '../../../shared/components/toaster-component/service/toaster.service';

@@ -2,13 +2,17 @@
   <div class="lobby-terminal-wrapper">
 
     <!-- Header panel component -->
-    <app-lobby-header [room]="roomInfo()"></app-lobby-header>
+    <app-lobby-header
+      [room]="roomInfo()"
+      [connectionState]="connectionState()"
+    ></app-lobby-header>
 
     <!-- Split Layout Panels -->
     <main class="lobby-grid">
       <div class="grid-panel left-panel">
         <app-game-queue
           [games]="gamesList()"
+          [isLoading]="isLoading()"
           (select)="onGameCardSelect($event)"
         ></app-game-queue>
       </div>
@@ -16,6 +20,8 @@
       <div class="grid-panel center-panel">
         <app-game-viewport
           [activeGame]="activeGame()"
+          [isLoading]="isLoading()"
+          [errorMessage]="errorMessage()"
           (joinArena)="enterArena()"
         ></app-game-viewport>
       </div>
@@ -24,12 +30,18 @@
         <app-members-list
           [members]="membersList()"
           [totalCount]="totalMembersOnline()"
+          [isLoading]="isLoading()"
         ></app-members-list>
       </div>
     </main>
 
     <!-- Footer dashboard component -->
-    <app-lobby-footer [currentUsername]="currentPlayerName()"></app-lobby-footer>
+    <app-lobby-footer
+      [currentUsername]="currentPlayerName()"
+      [activeGame]="activeGame()"
+      [connectionState]="connectionState()"
+      [errorMessage]="errorMessage()"
+    ></app-lobby-footer>
 
   </div>
 </div>

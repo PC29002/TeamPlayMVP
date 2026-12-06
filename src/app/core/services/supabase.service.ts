@@ -109,6 +109,18 @@ export class SupabaseService {
     if (error) throw error;
   }
 
+  /**
+   * Propagates the active Supabase Auth access token to the Realtime client
+   * before subscribing to private channels.
+   */
+  async ensureRealtimeAuth(): Promise<void> {
+    const session = await this.getSession();
+    if (!session?.access_token) {
+      throw new Error('Supabase Auth session is missing or expired.');
+    }
+    await this.supabase.realtime.setAuth(session.access_token);
+  }
+
   onAuthStateChange(
     callback: (event: AuthChangeEvent, session: Session | null) => void,
   ): Subscription {

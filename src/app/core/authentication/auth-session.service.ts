@@ -1,6 +1,6 @@
 import { computed, DestroyRef, effect, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { PlayerRepository } from '../repository/player.repository';
+import { PlayerRepository } from '../repository/login/player.repository';
 import { SupabaseService } from '../services/supabase.service';
 import { ScreenLoaderService } from '../../shared/components/screen-loader-component/service/screen-loader.service';
 import { AuthenticatedPlayer, LogoutResult } from './auth.models';
@@ -79,8 +79,8 @@ export class AuthSessionService {
     if (!player?.authUserId) return false;
 
     try {
-      const authUser = await this.supabaseService.getAuthenticatedUser();
-      return authUser?.id === player.authUserId;
+      const session = await this.supabaseService.getSession();
+      return session?.user?.id === player.authUserId;
     } catch {
       return false;
     }
@@ -149,6 +149,12 @@ export class AuthSessionService {
   }
 
   private initSessionLifecycle(): void {
+    if (this.isAuthenticated() && this.isReloadNavigation()) {
+      void this.playerRepository.setLoggedIn(true).catch((err) => {
+        console.warn('[AuthSessionService] Could not restore login lock on reload:', err);
+      });
+    }
+
     effect(() => {
       if (this.isAuthenticated() && !this._isSigningOut()) {
         this.lifecycle.startHeartbeat();
@@ -159,8 +165,15 @@ export class AuthSessionService {
 
     this.lifecycle.registerAbruptCloseHandler(
       () => this.isAuthenticated() && !this._isSigningOut(),
-      () => this.clearSession(),
     );
+  }
+
+  private isReloadNavigation(): boolean {
+    if (typeof performance === 'undefined' || typeof performance.getEntriesByType !== 'function') {
+      return false;
+    }
+    const navEntries = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+    return navEntries[0]?.type === 'reload';
   }
 
   private initAuthStateListener(): void {
@@ -220,14 +233,9 @@ export class AuthSessionService {
   private persistPlayer(player: AuthenticatedPlayer): void {
     const payload = JSON.stringify(player);
     try {
-      localStorage.setItem(this.STORAGE_KEY, payload);
+      sessionStorage.setItem(this.STORAGE_KEY, payload);
     } catch (err) {
-      console.warn('[AuthSessionService] localStorage write failed; trying sessionStorage fallback:', err);
-      try {
-        sessionStorage.setItem(this.STORAGE_KEY, payload);
-      } catch {
-        // Fallback to in-memory signal state if all storage is restricted
-      }
+      console.warn('[AuthSessionService] sessionStorage write failed:', err);
     }
   }
 
@@ -242,7 +250,7 @@ export class AuthSessionService {
 
   private getStoredPlayer(): AuthenticatedPlayer | null {
     try {
-      const saved = localStorage.getItem(this.STORAGE_KEY) || sessionStorage.getItem(this.STORAGE_KEY);
+      const saved = sessionStorage.getItem(this.STORAGE_KEY);
       return this.validateStoredData(saved);
     } catch {
       return null;

@@ -1,11 +1,11 @@
 <section class="members-panel">
   <div class="members-header">
     <h3 class="panel-title">MEMBERS ONLINE</h3>
-    <span class="count-tag">Total: {{ totalCount }}</span>
+    <span class="count-tag">Total: {{ totalCount() }}</span>
   </div>
 
   <ul class="members-list">
-    @for (member of members; track member.id) {
+    @for (member of visibleMembers(); track member.id) {
       <li class="member-item">
         <span class="presence-indicator" [class.online]="member.isOnline"></span>
         <span class="member-name">{{ member.name }}</span>
@@ -13,8 +13,24 @@
           <span class="host-badge">(HOST)</span>
         }
       </li>
+    } @empty {
+      <li class="member-item">
+        <span class="member-name">
+          @if (isLoading()) {
+            Loading members...
+          } @else {
+            No members in this room yet.
+          }
+        </span>
+      </li>
     }
   </ul>
 
-  <button class="view-all-btn">VIEW ALL</button>
+  <button class="view-all-btn" type="button" (click)="toggleViewAll()">
+    @if (showAll() && hasOverflow()) {
+      SHOW LESS
+    } @else {
+      VIEW ALL
+    }
+  </button>
 </section>

@@ -1,13 +1,21 @@
-import { Component, inject, ChangeDetectionStrategy, computed, ChangeDetectorRef, OnInit, OnDestroy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+  computed,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LobbyService } from '../service/lobby.service';
+import { Router } from '@angular/router';
 import { LoginJoinService } from '../../login-join-game/service/login-join.service';
-import { LobbyHeaderComponent } from '../components/lobby-header/lobby-header.component';
 import { GameQueueComponent } from '../components/game-queue/game-queue.component';
 import { GameViewportComponent } from '../components/game-viewport/game-viewport.component';
-import { MembersListComponent } from '../components/members-list/members-list.component';
 import { LobbyFooterComponent } from '../components/lobby-footer/lobby-footer.component';
-import { Router } from '@angular/router'; // 👈 1. Import Router
+import { LobbyHeaderComponent } from '../components/lobby-header/lobby-header.component';
+import { MembersListComponent } from '../components/members-list/members-list.component';
+import { LobbyService } from '../service/lobby.service';
 
 @Component({
   selector: 'app-lobby',
@@ -18,11 +26,11 @@ import { Router } from '@angular/router'; // 👈 1. Import Router
     GameQueueComponent,
     GameViewportComponent,
     MembersListComponent,
-    LobbyFooterComponent
+    LobbyFooterComponent,
   ],
   templateUrl: './lobby.component.html',
   styleUrls: ['./lobby.component.css'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LobbyComponent implements OnInit, OnDestroy {
   private readonly lobbyService = inject(LobbyService);
@@ -30,8 +38,9 @@ export class LobbyComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
 
-  // Exposing Service Signal states reactively to template
+  // Exposing LobbyService Signal states reactively to template
   readonly roomInfo = this.lobbyService.roomInfo;
+  readonly connectionState = this.lobbyService.connectionState;
   readonly gamesList = this.lobbyService.gamesQueue;
   readonly activeGame = this.lobbyService.currentActiveGame;
   readonly membersList = this.lobbyService.members;
@@ -39,16 +48,12 @@ export class LobbyComponent implements OnInit, OnDestroy {
   readonly isLoading = this.lobbyService.isLoading;
   readonly errorMessage = this.lobbyService.errorMessage;
 
-  // Retrieve player state from our authentication service session
+  // Retrieve player state from authentication service session
   readonly currentPlayerName = computed(() => this.loginService.currentPlayer()?.name || 'Guest');
 
   ngOnInit(): void {
     const player = this.loginService.currentPlayer();
-    if (player?.dbId && player?.name) {
-      void this.lobbyService.initializeLobby(player.dbId, player.name);
-    } else {
-      console.warn('[LobbyComponent] No logged-in player session found during lobby initialization.');
-    }
+    void this.lobbyService.initializeLobby(player?.dbId, player?.name);
   }
 
   ngOnDestroy(): void {
@@ -60,13 +65,10 @@ export class LobbyComponent implements OnInit, OnDestroy {
   }
 
   async enterArena(): Promise<void> {
-    console.log('[LobbyComponent] enterArena() triggered by (joinArena) event.');
     try {
       const navigationSuccess = await this.router.navigate(['/arena']);
-      console.log(`[LobbyComponent] router.navigate(['/arena']) result: ${navigationSuccess}`);
-
       if (!navigationSuccess) {
-        console.warn('[LobbyComponent] Navigation to /arena was canceled or redirected by a guard/resolver.');
+        console.warn('[LobbyComponent] Navigation to /arena was canceled or redirected.');
       }
     } catch (error) {
       console.error('[LobbyComponent] Navigation to /arena threw an error:', error);
@@ -76,9 +78,10 @@ export class LobbyComponent implements OnInit, OnDestroy {
   }
 
   async handleLogout(): Promise<void> {
-    const confirmed = typeof window !== 'undefined'
-      ? window.confirm('Are you sure you want to log out of TEAMPLAY?')
-      : true;
+    const confirmed =
+      typeof window !== 'undefined'
+        ? window.confirm('Are you sure you want to log out of TEAMPLAY?')
+        : true;
     if (!confirmed) {
       return;
     }
